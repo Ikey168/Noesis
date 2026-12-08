@@ -84,6 +84,8 @@ jobs:
         # authoritative PR gate is the curated .github/workflows/unit-tests.yml
         # (#818); this step reports but must not fail the build.
         continue-on-error: true
+        # Keep below the job limit, so that a slow run cannot cancel the job.
+        timeout-minutes: 20
         run: |
           # Tests run ONE FILE PER PROCESS, in parallel. Many suites mock shared
           # globals (psycopg2/asyncpg via sys.modules, boto3 default sessions,
