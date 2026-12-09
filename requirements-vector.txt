@@ -24,7 +24,7 @@ pydantic==2.13.5
 python-dotenv==1.0.0
 click==8.4.2
 tqdm==4.66.1
-requests==2.31.0
+requests==2.34.2
 
 # Development and testing
 pytest==9.1.1
