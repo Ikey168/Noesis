@@ -3,17 +3,25 @@ name: Semantic Layer CI
 # Trigger workflow on PR changes to dbt files
 on:
   pull_request:
-    paths: ["dbt/**"]
+    paths:
+      - "dbt/**"
+      - "requirements-dbt.txt"
+      - ".github/workflows/semantic-layer-ci.yml"
+
+permissions:
+  contents: read
 
 jobs:
   semantic-layer-validation:
     name: Validate Semantic Layer
     runs-on: ubuntu-latest
     
-    # Use DuckDB for fast CI testing
+    # Use DuckDB for fast CI testing (the `dev` target of the neuronews profile).
+    # Absolute paths: every dbt/mf step runs with working-directory dbt, so a
+    # relative "dbt" would resolve to dbt/dbt.
     env:
-      DBT_PROFILES_DIR: dbt
-      DBT_PROJECT_DIR: dbt
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+      DBT_PROJECT_DIR: ${{ github.workspace }}/dbt
     
     steps:
       - name: Checkout code
@@ -42,30 +50,24 @@ jobs:
         run: |
           dbt deps
       
+      # Parses every model in the project, including the Spark/Iceberg staging
+      # and marts models that cannot be executed in CI.
       - name: dbt parse validation
         working-directory: dbt
         run: |
           dbt parse
-      
-      - name: Validate model contracts
-        working-directory: dbt
-        run: |
-          dbt build --select fct_articles --no-write-json
       
       - name: Validate MetricFlow configuration
         working-directory: dbt
         run: |
           mf validate-configs --skip-dw
       
-      - name: Create seed data for testing
+      # Seeds, builds and tests every node the semantic models read from
+      # (articles_sample, sources_sample, metricflow_time_spine and time_spine).
+      - name: Build semantic-layer models
         working-directory: dbt
         run: |
-          dbt seed
-      
-      - name: Build dependencies for metrics
-        working-directory: dbt
-        run: |
-          dbt run --select +fct_articles
+          dbt build --select "+path:models/semantic"
       
       - name: Smoke test - Query metrics
         working-directory: dbt
@@ -78,15 +80,3 @@ jobs:
           # Test individual metrics
           mf query --metrics articles_ingested --group-by metric_time__month --limit 3
           mf query --metrics unique_sources --group-by metric_time__week --limit 3
-      
-      - name: Run unit tests
-        working-directory: dbt
-        run: |
-          dbt test --select test_type:unit
-      
-      - name: Validate semantic models
-        working-directory: dbt
-        run: |
-          dbt parse
-          # Ensure semantic models compile without errors
-          dbt compile --select semantic_model:*
