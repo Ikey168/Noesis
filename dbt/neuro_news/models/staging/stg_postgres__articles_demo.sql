@@ -1,7 +1,8 @@
 {{ config(materialized='view') }}
 
 -- Demo staging model using seed data
--- In production, replace {{ ref('sample_articles') }} with {{ source('postgres', 'articles') }}
+-- In production, read from the postgres articles source (stg_postgres__articles)
+-- instead of the sample_articles seed.
 
 select
     id,

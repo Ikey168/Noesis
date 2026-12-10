@@ -1,6 +1,17 @@
 # dbt profiles configuration for NeuroNews analytics
 # This file configures database connections for different environments
 
+# Profile for the DuckDB project in dbt/neuro_news (used by `make dbt-*` and the
+# "dbt Build & Docs" workflow). Runs fully offline against the sample bronze
+# files under data/bronze; no credentials needed.
+neuro_news:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DBT_DUCKDB_PATH', 'neuro_news.duckdb') }}"
+      threads: 4
+
 neuronews:
   # Default target for local development
   target: dev

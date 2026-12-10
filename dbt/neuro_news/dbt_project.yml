@@ -58,6 +58,11 @@ seeds:
 vars:
   # The `start_date` variable will be accessible in all resources
   start_date: '2024-01-01'
+
+  # Root of the bronze-layer files read by the raw__* models and the raw_bronze
+  # sources. Relative to dbt/neuro_news (where dbt runs); points at the sample
+  # files committed under data/bronze.
+  bronze_path: '../../data/bronze'
   
   # dbt-date variables
   'dbt_date:time_zone': 'UTC'

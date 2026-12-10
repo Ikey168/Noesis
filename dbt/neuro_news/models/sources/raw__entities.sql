@@ -20,7 +20,7 @@ select
     -- Add metadata
     current_timestamp as dbt_loaded_at
     
-from read_json_auto('/workspaces/NeuroNews/data/bronze/entities/**/*.jsonl',
+from read_json_auto('{{ var('bronze_path') }}/entities/**/*.jsonl',
                     format='newline_delimited',
                     union_by_name=true)
 

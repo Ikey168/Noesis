@@ -24,7 +24,7 @@ select
     -- Add metadata
     current_timestamp as dbt_loaded_at
     
-from read_parquet('/workspaces/NeuroNews/data/bronze/news/**/*.parquet', 
+from read_parquet('{{ var('bronze_path') }}/news/**/*.parquet', 
                   hive_partitioning=true, 
                   union_by_name=true)
 

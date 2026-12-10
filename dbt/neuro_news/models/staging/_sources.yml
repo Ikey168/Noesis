@@ -2,6 +2,11 @@ version: 2
 
 sources:
   - name: postgres
+    # Needs a live PostgreSQL with the scraped articles table; enable with
+    # --vars '{enable_postgres_source: true}'. Offline builds use the
+    # sample_articles seed through stg_postgres__articles_demo instead.
+    config:
+      enabled: "{{ var('enable_postgres_source', false) }}"
     description: "PostgreSQL database containing scraped news articles and metadata"
     database: neuronews  # This will be different for DuckDB vs Snowflake
     schema: public

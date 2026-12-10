@@ -1,4 +1,4 @@
-{{ config(materialized='view') }}
+{{ config(materialized='view', enabled=var('enable_postgres_source', false)) }}
 
 -- Staging model for articles from PostgreSQL source
 -- This model cleans and standardizes article data for downstream consumption

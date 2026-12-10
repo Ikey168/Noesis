@@ -59,7 +59,7 @@ models:
         tests:
           - not_null
           - dbt_utils.expression_is_true:
-              expression: "content_length > 0"
+              expression: "> 0"
               config:
                 tags: ['dq']
           - dbt_expectations.expect_column_values_to_be_between:
@@ -72,7 +72,7 @@ models:
         tests:
           - not_null
           - dbt_utils.expression_is_true:
-              expression: "title_length > 0 AND title_length <= 500"
+              expression: "between 1 and 500"
               config:
                 tags: ['dq']
       - name: is_duplicate
@@ -144,7 +144,7 @@ models:
         tests:
           - not_null
           - dbt_utils.expression_is_true:
-              expression: "confidence_score >= 0.0 AND confidence_score <= 1.0"
+              expression: "between 0.0 and 1.0"
               config:
                 tags: ['dq']
           - dbt_expectations.expect_column_values_to_be_between:
@@ -157,7 +157,7 @@ models:
         tests:
           - not_null
           - dbt_utils.expression_is_true:
-              expression: "start_position >= 0"
+              expression: ">= 0"
               config:
                 tags: ['dq']
       - name: end_position
@@ -165,7 +165,7 @@ models:
         tests:
           - not_null
           - dbt_utils.expression_is_true:
-              expression: "end_position > start_position"
+              expression: "> start_position"
               config:
                 tags: ['dq']
       - name: entity_length
