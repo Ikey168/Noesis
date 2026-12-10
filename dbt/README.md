@@ -11,7 +11,7 @@ This implementation provides a complete dbt setup using Spark as the compute eng
 - [x] Marts materialized on Iceberg tables
 - [x] Tests (not_null, unique id) on articles_enriched
 - [x] dbt run + dbt test succeed
-- [x] CI integration with GitHub Actions
+- [x] CI integration with GitHub Actions (since removed, see CI/CD Integration)
 
 ## 🏗️ Architecture
 
@@ -192,12 +192,15 @@ columns:
 
 ### CI/CD Integration
 
-GitHub Actions workflow automatically:
-1. Starts Spark cluster
-2. Creates test Iceberg tables
-3. Runs dbt models
-4. Executes all tests
-5. Validates mart creation
+CI does not run the Spark/Iceberg target. The former `dbt-spark.yml` workflow
+was removed: it never completed a run, and the Iceberg source tables it needs
+are written only by the retired Kafka/Spark streaming jobs, which no install
+profile of this repository provides. Run the Spark target by hand with
+`docker-compose.spark.yml`.
+
+`semantic-layer-ci.yml` parses every model in this project and builds, validates
+and queries the MetricFlow semantic layer on DuckDB. The DuckDB project in
+`neuro_news/` is built and tested by `dbt-duckdb.yml`.
 
 ## 🔍 Monitoring & Observability
 
