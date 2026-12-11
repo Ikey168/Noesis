@@ -25,7 +25,7 @@ cleaned as (
         trim(author) as author,
         created_at::timestamp as created_at,
         updated_at::timestamp as updated_at,
-        dbt_loaded_at,
+        current_timestamp as dbt_loaded_at,
         
         -- Data quality indicators
         case 

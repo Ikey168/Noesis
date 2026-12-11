@@ -10,7 +10,9 @@ sources:
         description: "Raw news articles scraped by the pipeline, stored as Parquet files"
         meta:
           file_format: parquet
-          file_pattern: "/workspaces/NeuroNews/data/bronze/news/**/*.parquet"
+          file_pattern: "{{ var('bronze_path') }}/news/**/*.parquet"
+          external_location: >-
+            read_parquet('{{ var("bronze_path") }}/news/**/*.parquet', hive_partitioning=true, union_by_name=true)
         loaded_at_field: scraped_at
         freshness:
           warn_after: {count: 24, period: hour}
@@ -63,7 +65,9 @@ sources:
         description: "Extracted entities from articles (NER results) stored as JSONL files"
         meta:
           file_format: jsonl
-          file_pattern: "/workspaces/NeuroNews/data/bronze/entities/**/*.jsonl"
+          file_pattern: "{{ var('bronze_path') }}/entities/**/*.jsonl"
+          external_location: >-
+            read_json_auto('{{ var("bronze_path") }}/entities/**/*.jsonl', format='newline_delimited', union_by_name=true)
         loaded_at_field: extracted_at
         freshness:
           warn_after: {count: 48, period: hour}
@@ -107,7 +111,9 @@ sources:
         description: "Configuration and metadata for news sources being scraped"
         meta:
           file_format: parquet
-          file_pattern: "/workspaces/NeuroNews/data/bronze/sources/**/*.parquet"
+          file_pattern: "{{ var('bronze_path') }}/sources/**/*.parquet"
+          external_location: >-
+            read_parquet('{{ var("bronze_path") }}/sources/**/*.parquet', hive_partitioning=true, union_by_name=true)
         loaded_at_field: updated_at
         freshness:
           warn_after: {count: 7, period: day}

@@ -15,8 +15,10 @@ history remains the archive.
   areas that are too expensive for the pull-request lane.
 - `airflow-dag-check.yml`: Airflow DAG import and validation.
 - `contracts-ci.yml`: schema compatibility checks.
-- `dbt-duckdb.yml`, `dbt-spark.yml`, `semantic-layer-ci.yml`: analytical-model
-  and semantic-layer checks.
+- `dbt-duckdb.yml`: builds and tests the DuckDB dbt project in `dbt/neuro_news`
+  against the sample bronze files in `data/bronze`.
+- `semantic-layer-ci.yml`: parses the `dbt/` project and validates and queries
+  its MetricFlow semantic layer on DuckDB.
 - `mlops-ci.yml`: model-lifecycle checks.
 
 ## Operational workflows

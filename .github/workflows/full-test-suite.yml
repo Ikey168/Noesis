@@ -19,8 +19,14 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: python -m pip install --upgrade pip
-      - run: pip install -r requirements.txt
-      - run: python -m pytest tests -q --junitxml=test-results.xml
+      - name: Install dependencies
+        # requirements.txt plus the test-only and optional packages that tests
+        # under tests/ import: mlflow (orchestration extra), pyarrow (dataset
+        # intelligence) and aioresponses (scraper connector mocks).
+        run: pip install -r requirements.txt "mlflow>=2.0,<4.0" pyarrow aioresponses
+      # --continue-on-collection-errors still fails the job on any collection
+      # error, but runs the remaining tests so one triage run reports everything.
+      - run: python -m pytest tests -q --continue-on-collection-errors --junitxml=test-results.xml
       - name: Upload test report on failure
         if: failure()
         uses: actions/upload-artifact@v7
