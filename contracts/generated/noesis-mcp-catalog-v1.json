@@ -939,7 +939,7 @@
       "pack": null,
       "reason": null,
       "state": "unauthorized",
-      "tool_count": 11,
+      "tool_count": 14,
       "tools": [
         "noesis-memory.apply_memory_lifecycle",
         "noesis-memory.consolidate_memories",
@@ -947,6 +947,9 @@
         "noesis-memory.export_standard_mcp_memory",
         "noesis-memory.forget_memory",
         "noesis-memory.import_standard_mcp_memory",
+        "noesis-memory.memory_assertion_commit",
+        "noesis-memory.memory_assertion_preview",
+        "noesis-memory.memory_assertions",
         "noesis-memory.memory_capabilities",
         "noesis-memory.memory_contradictions",
         "noesis-memory.remember_memory",
@@ -958,7 +961,7 @@
         "streamable-http"
       ],
       "version": "1",
-      "visible_tool_count": 11
+      "visible_tool_count": 14
     },
     {
       "aliases": [],
@@ -2938,9 +2941,9 @@
     "states": {
       "available": 172,
       "degraded": 174,
-      "unauthorized": 1944
+      "unauthorized": 1947
     },
-    "tools": 2290
+    "tools": 2293
   },
   "tools": [
     {
@@ -22567,6 +22570,162 @@
       ],
       "required_scopes": [
         "knowledge:memory:write"
+      ],
+      "server": "noesis-memory",
+      "state": "unauthorized",
+      "version": "1"
+    },
+    {
+      "cost_class": "low",
+      "description": "Atomically commit a previewed batch; a superseded assertion is closed, never overwritten.",
+      "id": "noesis-memory.memory_assertion_commit",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_hash": {
+            "type": "string"
+          },
+          "batch": {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "batch",
+          "approval_hash"
+        ],
+        "type": "object"
+      },
+      "latency_class": "interactive",
+      "mutability": "read",
+      "name": "memory_assertion_commit",
+      "output_schema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "reason": "required scope is not granted",
+      "required_data": [
+        "knowledge-memory-store"
+      ],
+      "required_scopes": [
+        "knowledge:memory:read"
+      ],
+      "server": "noesis-memory",
+      "state": "unauthorized",
+      "version": "1"
+    },
+    {
+      "cost_class": "low",
+      "description": "Preview a batch of noesis-memory-v2 assertions (and supersessions); returns an approval_hash.",
+      "id": "noesis-memory.memory_assertion_preview",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "batch": {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "batch"
+        ],
+        "type": "object"
+      },
+      "latency_class": "interactive",
+      "mutability": "read",
+      "name": "memory_assertion_preview",
+      "output_schema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "reason": "required scope is not granted",
+      "required_data": [
+        "knowledge-memory-store"
+      ],
+      "required_scopes": [
+        "knowledge:memory:read"
+      ],
+      "server": "noesis-memory",
+      "state": "unauthorized",
+      "version": "1"
+    },
+    {
+      "cost_class": "low",
+      "description": "Active assertions with contradiction warnings; as_of_ms replays what the ledger held then.",
+      "id": "noesis-memory.memory_assertions",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "limit": {
+            "default": 100,
+            "type": "integer"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "predicate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "subject_entity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "valid_at_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "namespace"
+        ],
+        "type": "object"
+      },
+      "latency_class": "interactive",
+      "mutability": "read",
+      "name": "memory_assertions",
+      "output_schema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "reason": "required scope is not granted",
+      "required_data": [
+        "knowledge-memory-store"
+      ],
+      "required_scopes": [
+        "knowledge:memory:read"
       ],
       "server": "noesis-memory",
       "state": "unauthorized",

@@ -67,6 +67,7 @@ STAGE_ALIASES = {
     "subscription": "noesis-knowledge-subscription-v1",
     "namespace-package": "noesis-knowledge-package-manifest-v1",
     "memory-object": "noesis-memory-object-v1",
+    "memory-assertion": "noesis-memory-v2",
     "api-connector": "noesis-declarative-api-source-v1",
     "extractor": "noesis-extractor-definition-v1",
     "canonical-event": "noesis-canonical-event-v1",
