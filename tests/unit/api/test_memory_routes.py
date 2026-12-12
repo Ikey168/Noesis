@@ -12,11 +12,12 @@ from src.kb.memory_ledger import MemoryLedger
 from src.kb.memory_receipts import assertions_digest, sign
 
 KEY = "shared-praxis-noesis-receipt-key"
+KEY_BYTES = KEY.encode()
 ASSERTIONS = [{"subject_entity": "project:modulo", "predicate": "status", "object_value": "shipping",
                "source_locator": "noesis:doc/42#p3"}]
 
 
-def receipt(assertions=ASSERTIONS, key=KEY.encode()):
+def receipt(assertions=ASSERTIONS, key=KEY_BYTES):
     body = {"process_id": "praxis-p1", "attempt_id": "a1", "contract_hash": "c" * 64, "snapshot_digest": "s" * 64,
             "assertions_digest": assertions_digest(assertions), "issued_at_ms": 1_000}
     return {**body, "signature": sign(body, key)}

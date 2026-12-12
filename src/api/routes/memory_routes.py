@@ -8,7 +8,7 @@ the receipt verifies (``NOESIS_PRAXIS_RECEIPT_KEY``). Replays of the same batch 
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, HTTPException, Request
 
@@ -28,7 +28,7 @@ def _connect():
 
 
 @router.post("/assertions", status_code=201)
-async def promote_assertions(request: Request, batch: dict[str, Any] = Body(...)) -> dict[str, Any]:
+async def promote_assertions(request: Request, batch: Annotated[dict[str, Any], Body()]) -> dict[str, Any]:
     from src.api.auth.key_permissions import api_key_permissions
     from src.kb.memory_ledger import READ_SCOPE, WRITE_SCOPE, LedgerError, MemoryLedger
     from src.kb.memory_receipts import AGENT_SCOPE
