@@ -87,7 +87,21 @@ planning. It is generated from
 the registered FastMCP tools and includes their input/output schemas, scopes,
 mutability, cost/latency classes, required data, and readiness. Its public MCP
 surface omits operator mutations, disabled or empty capabilities, and private
-domain/namespace metadata. Operators can regenerate the complete diagnostic
+domain/namespace metadata.
+
+For low-token discovery (an agent harness that should not load 2,000+ schemas),
+`noesis-catalog.catalog_search(query, scopes, max_results=8)` returns compact
+`[tool, scope, offline, summary]` rows grouped by server, at most 600 bytes for
+8 matches; summaries shorten to fit. `catalog_schema(server, tool_name)` then
+returns one tool's schemas. Both apply the catalog policy above, and `scopes`
+can only narrow the caller's own scopes (the access token's, else
+`NOESIS_MCP_SCOPES`). Two surfaces need an extra scope: tools behind
+`NOESIS_OSINT_GATED_TOOLS` need `knowledge:osint:gated`, and while
+`NOESIS_PERSON_RESEARCH` is on, the person-level surfaces it unlocks need
+`knowledge:person-research`. Missing and forbidden tools both answer
+`not_found`.
+
+Operators can regenerate the complete diagnostic
 artifact with:
 
 ```bash

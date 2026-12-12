@@ -779,16 +779,18 @@
       "pack": null,
       "reason": null,
       "state": "available",
-      "tool_count": 1,
+      "tool_count": 3,
       "tools": [
-        "noesis-catalog.capability_catalog"
+        "noesis-catalog.capability_catalog",
+        "noesis-catalog.catalog_schema",
+        "noesis-catalog.catalog_search"
       ],
       "transports": [
         "stdio",
         "streamable-http"
       ],
       "version": "1",
-      "visible_tool_count": 1
+      "visible_tool_count": 3
     },
     {
       "aliases": [],
@@ -2934,11 +2936,11 @@
     },
     "servers": 32,
     "states": {
-      "available": 170,
+      "available": 172,
       "degraded": 174,
       "unauthorized": 1944
     },
-    "tools": 2288
+    "tools": 2290
   },
   "tools": [
     {
@@ -19861,6 +19863,118 @@
       "latency_class": "interactive",
       "mutability": "read",
       "name": "capability_catalog",
+      "output_schema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "reason": null,
+      "required_data": [
+        "mcp-registration",
+        "domain-registry"
+      ],
+      "required_scopes": [
+        "public"
+      ],
+      "server": "noesis-catalog",
+      "state": "available",
+      "version": "1"
+    },
+    {
+      "cost_class": "low",
+      "description": "Full input/output schema of one tool found with catalog_search.",
+      "id": "noesis-catalog.catalog_schema",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "scopes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "narrow to these scopes (never widens what the caller holds)."
+          },
+          "server": {
+            "description": "server name as catalog_search shows it (e.g. \"knowledge-engine\").",
+            "type": "string"
+          },
+          "tool_name": {
+            "description": "tool name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "server",
+          "tool_name"
+        ],
+        "type": "object"
+      },
+      "latency_class": "interactive",
+      "mutability": "read",
+      "name": "catalog_schema",
+      "output_schema": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "reason": null,
+      "required_data": [
+        "mcp-registration",
+        "domain-registry"
+      ],
+      "required_scopes": [
+        "public"
+      ],
+      "server": "noesis-catalog",
+      "state": "available",
+      "version": "1"
+    },
+    {
+      "cost_class": "medium",
+      "description": "Find usable Noesis tools by keyword: compact [tool, scope, offline, summary] rows\ngrouped by server, at most 600 bytes for 8 matches.",
+      "id": "noesis-catalog.catalog_search",
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "max_results": {
+            "default": 8,
+            "description": "1-20 rows (default 8).",
+            "type": "integer"
+          },
+          "query": {
+            "description": "keywords, e.g. \"dataset lineage\" or \"court decisions\".",
+            "type": "string"
+          },
+          "scopes": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "narrow to these scopes (never widens what the caller holds)."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "latency_class": "interactive",
+      "mutability": "read",
+      "name": "catalog_search",
       "output_schema": {
         "additionalProperties": true,
         "type": "object"
