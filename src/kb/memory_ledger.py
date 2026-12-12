@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import threading
 import time
 from collections.abc import Iterable, Mapping
@@ -99,8 +100,10 @@ def _overlap(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
 
 
 class MemoryLedger:
-    def __init__(self, conn: Any, *, initialize: bool = True) -> None:
+    def __init__(self, conn: Any, *, initialize: bool = True, receipt_key: bytes | None = None) -> None:
         self.conn = conn
+        configured = os.environ.get("NOESIS_PRAXIS_RECEIPT_KEY", "")
+        self.receipt_key = receipt_key if receipt_key is not None else (configured.encode() or None)
         if initialize:
             conn.execute(_DDL)
 
@@ -141,7 +144,8 @@ class MemoryLedger:
                                "valid_from_ms": valid_from, "valid_to_ms": valid_to,
                                "source_locator": locator, "supersedes": supersedes})
         return {"namespace": namespace, "batch_id": batch_id, "idempotency_key": key,
-                "praxis_process_id": process, "assertions": normalized}
+                "praxis_process_id": process, "assertions": normalized,
+                "praxis_receipt": envelope.get("praxis_receipt"), "raw_assertions": assertions}
 
     def watermark(self, namespace: str) -> int:
         row = self.conn.execute("SELECT watermark FROM knowledge_memory_ledger_watermarks WHERE namespace=?",
@@ -171,9 +175,36 @@ class MemoryLedger:
         return {"new": new, "supersessions": supersessions, "conflicts": conflicts}
 
     # ----------------------------------------------------------------- writes
+    def _gate(self, payload: Mapping[str, Any], scopes: Iterable[str]) -> dict[str, Any] | None:
+        """Agent writes need a verified Praxis receipt, or a quarantine namespace (NOESIS-02)."""
+        from src.kb.memory_receipts import (
+            AGENT_SCOPE,
+            QUARANTINE_PREFIX,
+            ReceiptError,
+            verify,
+        )
+
+        granted = set(scopes)
+        if AGENT_SCOPE not in granted or "operator" in granted:
+            return None
+        if payload["praxis_receipt"] is None:
+            if not payload["namespace"].startswith(QUARANTINE_PREFIX):
+                raise LedgerError("praxis_receipt_required",
+                                  "agent writes need a verified Praxis receipt or a quarantine namespace")
+            return None
+        try:
+            return verify(payload["praxis_receipt"], {"praxis_process_id": payload["praxis_process_id"],
+                                                      "assertions": payload["raw_assertions"]}, self.receipt_key)
+        except ReceiptError as exc:
+            raise LedgerError(exc.code, "the Praxis receipt does not authorize this batch") from None
+
     def preview(self, envelope: Mapping[str, Any], *, scopes: Iterable[str]) -> dict[str, Any]:
         payload = self._validate(envelope)
         authorize(scopes, WRITE_SCOPE, payload["namespace"])
+        self._gate(payload, scopes)
+        return self._preview(payload)
+
+    def _preview(self, payload: Mapping[str, Any]) -> dict[str, Any]:
         plan = self._plan(payload)
         base = self.watermark(payload["namespace"])
         return {"contract": PREVIEW_CONTRACT, "batch_id": payload["batch_id"], "namespace": payload["namespace"],
@@ -184,6 +215,7 @@ class MemoryLedger:
                recorded_at_ms: int | None = None) -> dict[str, Any]:
         payload = self._validate(envelope)
         authorize(scopes, WRITE_SCOPE, payload["namespace"])
+        receipt = self._gate(payload, scopes)
         request_hash = _digest(payload)
         with _LOCK:
             prior = self.conn.execute("SELECT request_hash, result_json FROM knowledge_memory_ledger_batches "
@@ -195,7 +227,7 @@ class MemoryLedger:
             if self.conn.execute("SELECT 1 FROM knowledge_memory_ledger_batches WHERE batch_id=?",
                                  [payload["batch_id"]]).fetchone():
                 raise LedgerError("batch_id_reused", "batch_id is already committed")
-            preview = self.preview(payload, scopes=scopes)
+            preview = self._preview(payload)
             if preview["approval_hash"] != approval_hash:
                 raise LedgerError("stale_preview", "the ledger changed since the preview; preview again")
             if preview["conflicts"]:
@@ -219,6 +251,8 @@ class MemoryLedger:
                 result = {"contract": RESULT_CONTRACT, "batch_id": payload["batch_id"], "namespace": payload["namespace"],
                           "recorded_at_ms": now, "assertions": [e["assertion_id"] for e in preview["new"]],
                           "superseded": [c["assertion_id"] for c in preview["supersessions"]]}
+                if receipt is not None:
+                    result["lineage_artifact_id"] = self._lineage(payload, receipt, result, now)
                 self.conn.execute("INSERT INTO knowledge_memory_ledger_batches VALUES (?,?,?,?,?,?)",
                                   [payload["batch_id"], payload["namespace"], payload["idempotency_key"], request_hash,
                                    _canonical(result), now])
@@ -227,6 +261,23 @@ class MemoryLedger:
                 self.conn.execute("ROLLBACK")
                 raise
         return result
+
+    def _lineage(self, payload: Mapping[str, Any], receipt: Mapping[str, Any], result: Mapping[str, Any],
+                 now: int) -> str:
+        """Register the promoted batch in the local artifact graph that noesis-lineage reads."""
+        from src.kb.artifacts import ArtifactGraph
+
+        dependencies = [{"dependency_id": f"praxis:{receipt['process_id']}", "kind": "source",
+                         "content_hash": receipt["snapshot_digest"],
+                         "detail": {"attempt_id": receipt["attempt_id"], "contract_hash": receipt["contract_hash"]}}]
+        dependencies += [{"dependency_id": locator, "kind": "source"}
+                         for locator in sorted({a["source_locator"] for a in payload["assertions"] if a["source_locator"]})]
+        artifact = ArtifactGraph(self.conn).register(
+            payload["namespace"], "bundle", f"memory-batch:{payload['batch_id']}",
+            {"assertions": result["assertions"], "superseded": result["superseded"]},
+            configuration={"contract": CONTRACT, "receipt_signature": receipt["signature"]},
+            producer={"name": "praxis.host", "version": "1"}, dependencies=dependencies, now_ms=now)
+        return str(artifact["artifact_id"])
 
     # ----------------------------------------------------------------- reads
     @staticmethod

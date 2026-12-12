@@ -99,6 +99,18 @@ rewritten. `memory_assertions` returns active assertions with contradiction
 warnings by default, and with `as_of_ms` the assertions the ledger held at that
 moment.
 
+Agent tokens (scope `knowledge:memory:agent`) cannot write the owner's memory
+directly. A batch either carries a `praxis_receipt` that praxis.host signed after
+verification approved the run, or it goes to a `quarantine:<namespace>`
+namespace pending verification; anything else fails with
+`praxis_receipt_required`. A receipt is HMAC-SHA256 over the process, attempt,
+contract hash, snapshot digest, the digest of exactly the submitted
+`assertions`, and the issue time, keyed with `NOESIS_PRAXIS_RECEIPT_KEY` (shared
+with praxis.host; without it receipts fail closed). A verified batch is committed
+into the owner's namespace and registered in the local artifact graph, so
+`noesis-lineage.artifact_upstream` traces it to the Praxis process and every
+cited source. Read tools keep read-only warehouse connections.
+
 For low-token discovery (an agent harness that should not load 2,000+ schemas),
 `noesis-catalog.catalog_search(query, scopes, max_results=8)` returns compact
 `[tool, scope, offline, summary]` rows grouped by server, at most 600 bytes for
