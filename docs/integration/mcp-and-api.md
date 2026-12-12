@@ -109,7 +109,11 @@ contract hash, snapshot digest, the digest of exactly the submitted
 with praxis.host; without it receipts fail closed). A verified batch is committed
 into the owner's namespace and registered in the local artifact graph, so
 `noesis-lineage.artifact_upstream` traces it to the Praxis process and every
-cited source. Read tools keep read-only warehouse connections.
+cited source. Read tools keep read-only warehouse connections. praxis.host sends
+verified batches to `POST /memory/assertions` with an API key holding
+`memory:promote` (or `memory:promote:<namespace>`); the route previews and commits
+through the same gate, so a batch without a valid receipt is refused (403/422) and
+a replay is idempotent.
 
 For low-token discovery (an agent harness that should not load 2,000+ schemas),
 `noesis-catalog.catalog_search(query, scopes, max_results=8)` returns compact
