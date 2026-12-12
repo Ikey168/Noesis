@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://noesis.local/contracts/noesis-memory-v2.json",
+  "title": "noesis-memory-v2 bi-temporal assertion",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "assertion_id", "namespace", "subject_entity", "predicate", "object_value", "valid_from_ms", "valid_to_ms", "recorded_at_ms", "superseded_by", "superseded_at_ms", "praxis_process_id", "source_locator"],
+  "properties": {
+    "contract": {"const": "noesis-memory-v2"},
+    "assertion_id": {"type": "string", "pattern": "^assertion:[a-f0-9]{24}$"},
+    "namespace": {"type": "string", "minLength": 1},
+    "subject_entity": {"type": "string", "minLength": 1},
+    "predicate": {"type": "string", "minLength": 1},
+    "object_value": {},
+    "valid_from_ms": {"type": ["integer", "null"], "minimum": 0},
+    "valid_to_ms": {"type": ["integer", "null"], "minimum": 0},
+    "recorded_at_ms": {"type": "integer", "minimum": 0},
+    "superseded_by": {"type": ["string", "null"], "pattern": "^assertion:[a-f0-9]{24}$"},
+    "superseded_at_ms": {"type": ["integer", "null"], "minimum": 0},
+    "praxis_process_id": {"type": ["string", "null"], "minLength": 1},
+    "source_locator": {"type": ["string", "null"], "minLength": 1}
+  }
+}

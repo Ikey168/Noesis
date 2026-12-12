@@ -54,7 +54,7 @@ python tools/statistics_mcp/server.py     # one server, stdio transport
 | `noesis-federation` | `tools/federation_mcp` | Read-only external-source discovery, typed queries, merging, and coverage evaluation |
 | `noesis-subscriptions` | `tools/subscriptions_mcp` | Saved-query lifecycle, replayable change polling, quotas, and delivery outbox |
 | `noesis-namespaces` | `tools/namespaces_mcp` | Deterministic namespace packages, verification, conflict previews, and atomic import |
-| `noesis-memory` | `tools/memory_mcp` | Typed scoped memory, explained retrieval, lifecycle, corrections, and standard MCP mapping |
+| `noesis-memory` | `tools/memory_mcp` | Typed scoped memory, explained retrieval, lifecycle, corrections, standard MCP mapping, and the bi-temporal assertion ledger (`noesis-memory-v2`) |
 | `noesis-knowledge-engine` | `tools/knowledge_engine_mcp` | Declarative API manifests, extractor versions, event resolution, artifact lineage, and rebuilds |
 
 ### Connecting an external host
@@ -88,6 +88,16 @@ the registered FastMCP tools and includes their input/output schemas, scopes,
 mutability, cost/latency classes, required data, and readiness. Its public MCP
 surface omits operator mutations, disabled or empty capabilities, and private
 domain/namespace metadata.
+
+The bi-temporal ledger (`noesis-memory-v2`, `src/kb/memory_ledger.py`) stores
+assertions (`subject_entity`, `predicate`, `object_value`) with valid time and
+recorded time. `memory_assertion_preview` returns an `approval_hash` bound to the
+namespace watermark; `memory_assertion_commit` applies exactly that plan
+atomically and refuses a stale preview. A correction names the assertion it
+`supersedes`: the old row is closed (`superseded_by`, `superseded_at_ms`), never
+rewritten. `memory_assertions` returns active assertions with contradiction
+warnings by default, and with `as_of_ms` the assertions the ledger held at that
+moment.
 
 For low-token discovery (an agent harness that should not load 2,000+ schemas),
 `noesis-catalog.catalog_search(query, scopes, max_results=8)` returns compact
